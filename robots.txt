@@ -1,0 +1,16 @@
+# APECXTV Global — robots.txt
+# www.apecxtv.com
+
+User-agent: *
+Allow: /
+
+# Block PHP handler from indexing
+Disallow: /assets/php/
+Disallow: /assets/php/rate_limits/
+
+# Block any admin paths
+Disallow: /admin/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+
+Sitemap: https://www.apecxtv.com/sitemap.xml

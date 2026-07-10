@@ -1,0 +1,94 @@
+# APECXTV Global — Apache .htaccess v1.0
+# Performance · Security · Clean URLs · HTTPS redirect
+
+# ── HTTPS REDIRECT ──────────────────────────────────────────────────────────
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# www → non-www (or reverse — adjust to preference)
+RewriteCond %{HTTP_HOST} ^www\.apecxtv\.com [NC]
+RewriteRule ^(.*)$ https://apecxtv.com/$1 [R=301,L]
+
+# ── CLEAN URLS ──────────────────────────────────────────────────────────────
+# Map clean URLs to HTML files
+RewriteRule ^about$ /APECXTV_About.html [L]
+RewriteRule ^services$ /APECXTV_Services.html [L]
+RewriteRule ^services/project-assurance$ /APECXTV_Service_project-assurance.html [L]
+RewriteRule ^services/client-representation$ /APECXTV_Service_client-representation.html [L]
+RewriteRule ^services/technical-oversight$ /APECXTV_Service_technical-oversight.html [L]
+RewriteRule ^services/qa-qc$ /APECXTV_Service_qa-qc.html [L]
+RewriteRule ^services/risk-safety$ /APECXTV_Service_risk-safety.html [L]
+RewriteRule ^services/marine-operations$ /APECXTV_Service_marine-operations.html [L]
+RewriteRule ^services/construction-monitoring$ /APECXTV_Service_construction-monitoring.html [L]
+RewriteRule ^services/independent-verification$ /APECXTV_Service_independent-verification.html [L]
+RewriteRule ^services/technical-advisory$ /APECXTV_Service_technical-advisory.html [L]
+RewriteRule ^services/documentation-handover$ /APECXTV_Service_documentation-handover.html [L]
+RewriteRule ^services/project-controls$ /APECXTV_Service_project-controls.html [L]
+RewriteRule ^industries$ /APECXTV_Industries.html [L]
+RewriteRule ^industries/offshore-wind$ /APECXTV_Industry_offshore-wind.html [L]
+RewriteRule ^industries/oil-gas$ /APECXTV_Industry_oil-gas.html [L]
+RewriteRule ^industries/marine-construction$ /APECXTV_Industry_marine-construction.html [L]
+RewriteRule ^industries/subsea$ /APECXTV_Industry_subsea.html [L]
+RewriteRule ^industries/ports$ /APECXTV_Industry_ports.html [L]
+RewriteRule ^industries/power-water$ /APECXTV_Industry_power-water.html [L]
+RewriteRule ^industries/renewables$ /APECXTV_Industry_renewables.html [L]
+RewriteRule ^industries/energy-transition$ /APECXTV_Industry_energy-transition.html [L]
+RewriteRule ^projects$ /APECXTV_Projects.html [L]
+RewriteRule ^principal-consultant$ /APECXTV_Principal.html [L]
+RewriteRule ^recommendations$ /APECXTV_Recommendations.html [L]
+RewriteRule ^resources$ /APECXTV_Resources.html [L]
+RewriteRule ^contact$ /APECXTV_Contact.html [L]
+
+# ── ERROR PAGES ─────────────────────────────────────────────────────────────
+ErrorDocument 404 /404.html
+ErrorDocument 500 /404.html
+
+# ── CACHING ─────────────────────────────────────────────────────────────────
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # Images — 1 year
+  ExpiresByType image/webp              "access plus 1 year"
+  ExpiresByType image/jpeg              "access plus 1 year"
+  ExpiresByType image/png               "access plus 1 year"
+  ExpiresByType image/gif               "access plus 1 year"
+  ExpiresByType image/svg+xml           "access plus 1 year"
+  ExpiresByType image/x-icon            "access plus 1 year"
+  # CSS & JS — 6 months
+  ExpiresByType text/css                "access plus 6 months"
+  ExpiresByType application/javascript  "access plus 6 months"
+  # Fonts — 1 year
+  ExpiresByType font/woff               "access plus 1 year"
+  ExpiresByType font/woff2              "access plus 1 year"
+  # HTML — 1 week
+  ExpiresByType text/html               "access plus 1 week"
+</IfModule>
+
+# ── COMPRESSION ─────────────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript
+  AddOutputFilterByType DEFLATE image/svg+xml application/json
+</IfModule>
+
+# ── SECURITY HEADERS ────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-XSS-Protection "1; mode=block"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  # Content Security Policy
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://www.google.com; connect-src 'self';"
+</IfModule>
+
+# ── BLOCK ACCESS TO SENSITIVE DIRS ──────────────────────────────────────────
+<Files "contact.php">
+  <RequireAll>
+    Require all granted
+  </RequireAll>
+</Files>
+
+<FilesMatch "\.(md|log|json|sql|env|git)$">
+  Require all denied
+</FilesMatch>
